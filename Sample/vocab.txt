@@ -1,0 +1,15 @@
+Fastify
+TypeScript
+Postgres
+kubectl
+Kubernetes
+SwiftUI
+OAuth
+Redis
+Docker
+GraphQL
+Grafana
+Prometheus
+Sentry
+Terraform
+Slack
