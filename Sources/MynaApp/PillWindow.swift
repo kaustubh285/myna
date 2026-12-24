@@ -17,10 +17,10 @@ final class PillWindow {
     init(presenter: PillPresenter, controller: DictationController, hotkeyName: @escaping () -> String) {
         self.presenter = presenter
         let host = NSHostingController(rootView: PillView(presenter: presenter, controller: controller, hotkeyName: hotkeyName))
-        host.sizingOptions = [.preferredContentSize]
+        host.sizingOptions = [] // the window has a fixed size; SwiftUI animates the card inside it
 
         panel = PillPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 200, height: 60),
+            contentRect: NSRect(origin: .zero, size: PillView.canvas),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: true
@@ -28,7 +28,7 @@ final class PillWindow {
         panel.contentViewController = host
         panel.isOpaque = false
         panel.backgroundColor = .clear
-        panel.hasShadow = true
+        panel.hasShadow = false // the card draws its own shadow
         panel.isFloatingPanel = true
         panel.becomesKeyOnlyIfNeeded = true
         panel.hidesOnDeactivate = false
@@ -37,11 +37,7 @@ final class PillWindow {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         panel.isReleasedWhenClosed = false
         panel.ignoresMouseEvents = true
-        panel.alphaValue = 0
-
-        NotificationCenter.default.addObserver(
-            forName: NSWindow.didResizeNotification, object: panel, queue: .main
-        ) { [weak self] _ in MainActor.assumeIsolated { self?.reposition() } }
+        panel.setContentSize(PillView.canvas)
 
         track()
     }
@@ -58,28 +54,24 @@ final class PillWindow {
         }
     }
 
+    private var hideTask: Task<Void, Never>?
+
     private func apply() {
         let phase = presenter.phase
+        hideTask?.cancel()
         if phase == .hidden {
-            NSAnimationContext.runAnimationGroup({ ctx in
-                ctx.duration = 0.2
-                panel.animator().alphaValue = 0
-            }, completionHandler: { [weak self] in
-                MainActor.assumeIsolated {
-                    guard let self, self.presenter.phase == .hidden else { return }
-                    self.panel.orderOut(nil)
-                }
-            })
+            // Let the card finish its exit animation before the window goes away.
+            hideTask = Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(450))
+                guard !Task.isCancelled, let self, self.presenter.phase == .hidden else { return }
+                self.panel.orderOut(nil)
+            }
             return
         }
         // Only the copy fallback has a button, so only then does the pill take mouse clicks.
         if case .copyOnly = phase { panel.ignoresMouseEvents = false } else { panel.ignoresMouseEvents = true }
-        reposition()
+        if !panel.isVisible { reposition() }
         panel.orderFrontRegardless() // shows the panel without activating Myna or leaving the target app
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.12
-            panel.animator().alphaValue = 1
-        }
     }
 
     private func reposition() {
@@ -88,6 +80,6 @@ final class PillWindow {
         // Notch height on notched Macs, otherwise the menu bar height (zero when it auto-hides).
         let top = max(screen.safeAreaInsets.top, frame.maxY - screen.visibleFrame.maxY)
         let size = panel.frame.size
-        panel.setFrameOrigin(NSPoint(x: frame.midX - size.width / 2, y: frame.maxY - top - size.height - 2))
+        panel.setFrameOrigin(NSPoint(x: frame.midX - size.width / 2, y: frame.maxY - top - size.height))
     }
 }

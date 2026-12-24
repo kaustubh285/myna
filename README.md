@@ -1,6 +1,6 @@
 # Myna
 
-Private, on-device dictation for the Mac. Hold Right Option, speak, release, and the text appears at the cursor. Spec: `Myna Mac dictation app spec.md`.
+Private, on-device dictation for the Mac. Hold fn (or another key, in Settings), speak, release, and the text appears at the cursor. Spec: `Myna Mac dictation app spec.md`.
 
 ## Build and run (Command Line Tools is enough, no Xcode)
 
@@ -12,6 +12,8 @@ scripts/test.sh                    # unit tests
 ```
 
 Settings (menu bar, Settings…, or ⌘,): dictation key, language, microphone, launch at login, vocabulary, replacements and history on disk. They are saved in `~/Library/Application Support/Myna/settings.json` (owner-only).
+
+The default key is fn (Globe). In System Settings, Keyboard, set "Press 🌐 key to" to Do Nothing, or macOS reacts to the key as well. Settings and the welcome window warn if it is not.
 
 Grant permissions once, to the installed copy: Accessibility (hotkey, focus checks, paste) and Microphone (asked on first dictation).
 

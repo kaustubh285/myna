@@ -9,7 +9,7 @@ import Testing
 
     @Test func defaultsMatchTheSpec() {
         let s = MynaSettings()
-        #expect(s.hotkey == .rightOption)
+        #expect(s.hotkey == .fn)
         #expect(s.languageIdentifier == "en-US")
         #expect(s.microphoneUID == nil)
         #expect(s.keepHistoryOnDisk == false)
@@ -66,7 +66,7 @@ import Testing
         try #"{"hotkey":"leftBanana","vocabulary":["Fastify"],"futureThing":1}"#.write(to: url, atomically: true, encoding: .utf8)
         let model = SettingsModel(store: FileSettingsStore(url: url))
         #expect(!model.loadFailed)
-        #expect(model.value.hotkey == .rightOption)
+        #expect(model.value.hotkey == .fn)
         #expect(model.value.vocabulary == ["Fastify"])
         #expect(model.value.languageIdentifier == "en-US")
     }

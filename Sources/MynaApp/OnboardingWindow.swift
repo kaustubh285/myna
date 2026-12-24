@@ -53,6 +53,8 @@ struct OnboardingView: View {
             }
             .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
 
+            if model.globeKeyConflict { GlobeKeyWarning() }
+
             VStack(alignment: .leading, spacing: 4) {
                 Text("Try it").font(.headline)
                 Text("Click into any text field, hold \(model.hotkeyName), say a sentence, then let go. "

@@ -9,6 +9,8 @@ public struct ModifierHotkey: Sendable, Equatable {
     /// Device-dependent flag bit that tells the left and right key apart.
     public let deviceMask: UInt64
 
+    /// The fn / Globe key. Its state is the "secondary fn" modifier flag.
+    public static let fn = ModifierHotkey(keyCode: 63, deviceMask: 0x800000)
     public static let rightOption = ModifierHotkey(keyCode: 61, deviceMask: 0x40)
     public static let rightCommand = ModifierHotkey(keyCode: 54, deviceMask: 0x10)
     public static let rightControl = ModifierHotkey(keyCode: 62, deviceMask: 0x2000)
@@ -20,6 +22,7 @@ public struct ModifierHotkey: Sendable, Equatable {
 
     public init(_ choice: HotkeyChoice) {
         switch choice {
+        case .fn: self = .fn
         case .rightOption: self = .rightOption
         case .rightCommand: self = .rightCommand
         case .rightControl: self = .rightControl
@@ -31,7 +34,7 @@ public struct ModifierHotkey: Sendable, Equatable {
 /// lone Right Option. Needs Accessibility permission. Key events are never stored or logged.
 @MainActor
 public final class HotkeyMonitor {
-    public var hotkey: ModifierHotkey = .rightOption
+    public var hotkey: ModifierHotkey = .fn
     public var onKeyDown: (() -> Void)?
     public var onKeyUp: (() -> Void)?
     /// The hotkey was used with another key, so it is part of a normal shortcut.
@@ -90,7 +93,7 @@ public final class HotkeyMonitor {
     }
 
     /// Returns true if the event should be swallowed.
-    private func handle(type: CGEventType, event: CGEvent) -> Bool {
+    func handle(type: CGEventType, event: CGEvent) -> Bool {
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }

@@ -21,6 +21,8 @@ final class AppModel {
     private(set) var accessibilityGranted = Permissions.accessibilityGranted
     private(set) var microphone = Permissions.microphone
     private(set) var message: String?
+    /// True when fn is the dictation key but macOS also uses the Globe key for something else.
+    private(set) var globeKeyConflict = false
 
     enum ModelState: Equatable {
         case checking, missing, downloading(Double), ready, failed
@@ -68,6 +70,7 @@ final class AppModel {
         hotkey.hotkey = ModifierHotkey(s.hotkey)
         engine.configure(locale: Locale(identifier: s.languageIdentifier), microphoneUID: s.microphoneUID)
         controller.history.keepOnDisk = s.keepHistoryOnDisk
+        globeKeyConflict = s.hotkey == .fn && GlobeKey.conflictsWithDictation
     }
 
     var hotkeyName: String { settings.value.hotkey.displayName }
@@ -129,6 +132,7 @@ final class AppModel {
     func refreshPermissions() {
         accessibilityGranted = Permissions.accessibilityGranted
         microphone = Permissions.microphone
+        globeKeyConflict = settings.value.hotkey == .fn && GlobeKey.conflictsWithDictation
         if accessibilityGranted, !hotkey.isRunning {
             hotkey.start()
         } else if accessibilityGranted {

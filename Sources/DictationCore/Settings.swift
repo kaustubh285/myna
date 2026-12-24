@@ -3,12 +3,13 @@ import Observation
 
 /// Which modifier key is held to dictate.
 public enum HotkeyChoice: String, Codable, CaseIterable, Sendable, Identifiable {
-    case rightOption, rightCommand, rightControl
+    case fn, rightOption, rightCommand, rightControl
 
     public var id: String { rawValue }
 
     public var displayName: String {
         switch self {
+        case .fn: "fn"
         case .rightOption: "Right Option"
         case .rightCommand: "Right Command"
         case .rightControl: "Right Control"
@@ -18,7 +19,7 @@ public enum HotkeyChoice: String, Codable, CaseIterable, Sendable, Identifiable 
 
 /// Everything the user can change in Settings. Launch at login is not here: macOS holds that state.
 public struct MynaSettings: Codable, Equatable, Sendable {
-    public var hotkey: HotkeyChoice = .rightOption
+    public var hotkey: HotkeyChoice = .fn
     public var languageIdentifier: String = "en-US"
     /// Core Audio UID of the chosen microphone, or nil for the system default.
     public var microphoneUID: String?
@@ -31,7 +32,7 @@ public struct MynaSettings: Codable, Equatable, Sendable {
     // Missing or unknown keys fall back to defaults, so older files keep working.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        hotkey = (try? c.decodeIfPresent(HotkeyChoice.self, forKey: .hotkey)) ?? .rightOption
+        hotkey = (try? c.decodeIfPresent(HotkeyChoice.self, forKey: .hotkey)) ?? .fn
         languageIdentifier = try c.decodeIfPresent(String.self, forKey: .languageIdentifier) ?? "en-US"
         microphoneUID = try c.decodeIfPresent(String.self, forKey: .microphoneUID)
         keepHistoryOnDisk = try c.decodeIfPresent(Bool.self, forKey: .keepHistoryOnDisk) ?? false

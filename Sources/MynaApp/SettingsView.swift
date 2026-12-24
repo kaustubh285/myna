@@ -28,6 +28,20 @@ extension SettingsModel {
 
 // MARK: General
 
+/// Shown when fn is the dictation key but macOS still reacts to the Globe key itself.
+struct GlobeKeyWarning: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("macOS also uses this key: it is set to \(GlobeKey.actionDescription).", systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+            Text("Set \u{201C}Press \u{1F310} key to\u{201D} to Do Nothing in Keyboard settings, or both will react when you hold fn. "
+                + "If you use the Dictation shortcut \u{201C}Press \u{1F310} twice\u{201D}, turn that off too, since double-tap is hands-free here.")
+                .font(.caption).foregroundStyle(.secondary)
+            Button("Open Keyboard Settings") { GlobeKey.openKeyboardSettings() }
+        }
+    }
+}
+
 private struct GeneralTab: View {
     let model: AppModel
     @State private var locales: [Locale] = []
@@ -39,10 +53,11 @@ private struct GeneralTab: View {
         let settings = model.settings
         Form {
             Picker("Dictation key", selection: settings.binding(\.hotkey)) {
-                ForEach(HotkeyChoice.allCases) { Text($0.displayName).tag($0) }
+                ForEach(HotkeyChoice.allCases) { Text($0 == .fn ? "fn (Globe key)" : $0.displayName).tag($0) }
             }
             Text("Hold to dictate. Double-tap for hands-free, tap again to finish.")
                 .font(.caption).foregroundStyle(.secondary)
+            if model.globeKeyConflict { GlobeKeyWarning() }
 
             Picker("Language", selection: settings.binding(\.languageIdentifier)) {
                 ForEach(languageOptions, id: \.identifier) { Text(Self.name(of: $0)).tag($0.identifier) }
