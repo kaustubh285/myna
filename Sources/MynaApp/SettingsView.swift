@@ -5,6 +5,7 @@ import MacIntegration
 import SwiftUI
 
 struct SettingsView: View {
+    static let size = CGSize(width: 580, height: 500)
     let model: AppModel
 
     var body: some View {
@@ -14,8 +15,8 @@ struct SettingsView: View {
             ReplacementsTab(model: model).tabItem { Label("Replacements", systemImage: "arrow.left.arrow.right") }
             HistoryTab(model: model).tabItem { Label("History", systemImage: "clock") }
         }
-        .frame(width: 540, height: 420)
-        .scenePadding()
+        .padding(16)
+        .frame(width: Self.size.width, height: Self.size.height)
     }
 }
 
@@ -58,6 +59,17 @@ private struct GeneralTab: View {
             Text("Hold to dictate. Double-tap for hands-free, tap again to finish.")
                 .font(.caption).foregroundStyle(.secondary)
             if model.globeKeyConflict { GlobeKeyWarning() }
+            LabeledContent("Key test") {
+                HStack(spacing: 8) {
+                    Circle()
+                        .fill(model.dictationKeyHeld ? Color.green : Color.secondary.opacity(0.35))
+                        .frame(width: 10, height: 10)
+                    Text(model.accessibilityGranted
+                         ? (model.dictationKeyHeld ? "Key detected" : "Hold \(model.hotkeyName) to test")
+                         : "Needs Accessibility permission")
+                        .foregroundStyle(.secondary)
+                }
+            }
 
             Picker("Language", selection: settings.binding(\.languageIdentifier)) {
                 ForEach(languageOptions, id: \.identifier) { Text(Self.name(of: $0)).tag($0.identifier) }

@@ -8,7 +8,11 @@ final class OnboardingWindowController {
 
     func show(model: AppModel) {
         if window == nil {
-            let w = NSWindow(contentViewController: NSHostingController(rootView: OnboardingView(model: model)))
+            let host = NSHostingController(rootView: OnboardingView(model: model))
+            // A fixed size. Letting AppKit resize the window to fit changing content caused a layout loop and a crash.
+            host.sizingOptions = []
+            let w = NSWindow(contentViewController: host)
+            w.setContentSize(OnboardingView.size)
             w.title = "Welcome to Myna"
             w.styleMask = [.titled, .closable]
             w.isReleasedWhenClosed = false
@@ -24,6 +28,7 @@ final class OnboardingWindowController {
 
 /// First-run checklist. Each row updates by itself as permissions are granted.
 struct OnboardingView: View {
+    static let size = CGSize(width: 520, height: 600)
     let model: AppModel
 
     var body: some View {
@@ -69,7 +74,7 @@ struct OnboardingView: View {
             }
         }
         .padding(24)
-        .frame(width: 520)
+        .frame(width: Self.size.width, height: Self.size.height, alignment: .top)
         .task {
             // Keep the model row honest while the window is open.
             while !Task.isCancelled {

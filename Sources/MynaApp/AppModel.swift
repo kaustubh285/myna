@@ -21,6 +21,8 @@ final class AppModel {
     private(set) var accessibilityGranted = Permissions.accessibilityGranted
     private(set) var microphone = Permissions.microphone
     private(set) var message: String?
+    /// True while the dictation key is physically held. Drives the key test in Settings.
+    private(set) var dictationKeyHeld = false
     /// True when fn is the dictation key but macOS also uses the Globe key for something else.
     private(set) var globeKeyConflict = false
 
@@ -51,8 +53,14 @@ final class AppModel {
         }
         controller.onStateChange = { [weak self] in self?.presenter.stateChanged() }
 
-        hotkey.onKeyDown = { [controller] in controller.keyDown() }
-        hotkey.onKeyUp = { [controller] in controller.keyUp() }
+        hotkey.onKeyDown = { [weak self, controller] in
+            self?.dictationKeyHeld = true
+            controller.keyDown()
+        }
+        hotkey.onKeyUp = { [weak self, controller] in
+            self?.dictationKeyHeld = false
+            controller.keyUp()
+        }
         hotkey.onChord = { [controller] in controller.chordDetected() }
         hotkey.onEscape = { [controller] in controller.escapePressed() }
         hotkey.shouldConsumeEscape = { [controller] in
