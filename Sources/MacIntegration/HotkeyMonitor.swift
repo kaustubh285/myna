@@ -1,5 +1,6 @@
 import ApplicationServices
 import CoreGraphics
+import DictationCore
 import Foundation
 
 /// A modifier key used alone as a push-to-talk key.
@@ -11,6 +12,19 @@ public struct ModifierHotkey: Sendable, Equatable {
     public static let rightOption = ModifierHotkey(keyCode: 61, deviceMask: 0x40)
     public static let rightCommand = ModifierHotkey(keyCode: 54, deviceMask: 0x10)
     public static let rightControl = ModifierHotkey(keyCode: 62, deviceMask: 0x2000)
+
+    public init(keyCode: Int64, deviceMask: UInt64) {
+        self.keyCode = keyCode
+        self.deviceMask = deviceMask
+    }
+
+    public init(_ choice: HotkeyChoice) {
+        switch choice {
+        case .rightOption: self = .rightOption
+        case .rightCommand: self = .rightCommand
+        case .rightControl: self = .rightControl
+        }
+    }
 }
 
 /// Watches one modifier key with a CGEvent tap, because standard shortcut APIs do not handle a

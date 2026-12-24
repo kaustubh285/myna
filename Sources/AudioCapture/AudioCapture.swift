@@ -44,12 +44,16 @@ public final class AudioCapture: @unchecked Sendable {
     private var onLevel: (@Sendable (Float) -> Void)?
     private var observer: NSObjectProtocol?
     private var running = false
+    private var deviceUID: String?
 
     public init() {}
 
     /// Starts capturing. Buffers arrive in `outputFormat`. Audio is buffered until read.
+    /// - Parameter deviceUID: microphone to use, or nil for the system default. A device that is
+    ///   no longer connected falls back to the default.
     public func start(
         outputFormat: AVAudioFormat,
+        deviceUID: String? = nil,
         onLevel: @escaping @Sendable (Float) -> Void
     ) throws -> AsyncStream<CapturedBuffer> {
         var cont: AsyncStream<CapturedBuffer>.Continuation!
@@ -57,6 +61,7 @@ public final class AudioCapture: @unchecked Sendable {
 
         lock.lock()
         self.outputFormat = outputFormat
+        self.deviceUID = deviceUID
         self.continuation = cont
         self.onLevel = onLevel
         running = true
@@ -94,6 +99,14 @@ public final class AudioCapture: @unchecked Sendable {
 
     private func installTapAndStart() throws {
         let input = engine.inputNode
+        #if os(macOS)
+        lock.lock()
+        let uid = deviceUID
+        lock.unlock()
+        if let uid, let id = InputDevices.deviceID(forUID: uid) {
+            try? input.auAudioUnit.setDeviceID(id)
+        }
+        #endif
         let inFormat = input.outputFormat(forBus: 0)
         guard inFormat.sampleRate > 0, inFormat.channelCount > 0 else { throw AudioCaptureError.noInputDevice }
         lock.lock()

@@ -9,7 +9,10 @@ import Observation
 final class AppModel {
     let controller: DictationController
     let presenter: PillPresenter
+    let settings: SettingsModel
+    @ObservationIgnored private let engine = AppleSpeechEngine()
     @ObservationIgnored private var pill: PillWindow?
+    @ObservationIgnored private let settingsWindow = SettingsWindowController()
     @ObservationIgnored private let hotkey = HotkeyMonitor()
     @ObservationIgnored private var pollTimer: Timer?
     @ObservationIgnored private var promptedForAccessibility = false
@@ -18,11 +21,19 @@ final class AppModel {
     private(set) var microphone = Permissions.microphone
     private(set) var message: String?
 
+    static let dataFolder = FileManager.default
+        .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("Myna", isDirectory: true)
+
     init() {
-        controller = DictationController(
-            engine: AppleSpeechEngine(locale: Locale(identifier: "en-US"), transcriber: .dictation),
-            delivery: MacTextDelivery()
-        )
+        let folder = Self.dataFolder
+        settings = SettingsModel(
+            store: FileSettingsStore(url: folder.appendingPathComponent("settings.json")),
+            legacyFolder: folder)
+        let history = TranscriptHistory(
+            store: FileHistoryStore(url: folder.appendingPathComponent("history.json")),
+            keepOnDisk: settings.value.keepHistoryOnDisk)
+        controller = DictationController(engine: engine, delivery: MacTextDelivery(), history: history)
         presenter = PillPresenter(controller: controller) { Clipboard.copy($0) }
         controller.onOutcome = { [weak self] outcome in
             self?.presenter.outcomeArrived(outcome)
@@ -30,58 +41,35 @@ final class AppModel {
         }
         controller.onStateChange = { [weak self] in self?.presenter.stateChanged() }
 
-        hotkey.onKeyDown = { [weak self, controller] in
-            self?.reloadDictionary()
-            controller.keyDown()
-        }
+        hotkey.onKeyDown = { [controller] in controller.keyDown() }
         hotkey.onKeyUp = { [controller] in controller.keyUp() }
         hotkey.onChord = { [controller] in controller.chordDetected() }
         hotkey.onEscape = { [controller] in controller.escapePressed() }
         hotkey.shouldConsumeEscape = { [controller] in
             controller.state != .idle && controller.state != .delivering
         }
+
+        settings.onChange = { [weak self] in self?.apply($0) }
+        apply(settings.value)
     }
 
-    // MARK: Vocabulary and replacements (plain files until the Settings screen arrives)
-
-    static let dictionaryFolder = FileManager.default
-        .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Myna", isDirectory: true)
-
-    /// Re-read before each dictation, so edits apply without a restart.
-    func reloadDictionary() {
-        let loaded = UserDictionary.load(from: Self.dictionaryFolder)
-        controller.settings.vocabulary = loaded.vocabulary
-        controller.settings.replacements = loaded.replacements
+    /// Pushes settings into the live pieces. Runs at launch and after every change.
+    private func apply(_ s: MynaSettings) {
+        controller.settings.vocabulary = s.cleanVocabulary
+        controller.settings.replacements = s.replacements
+        hotkey.hotkey = ModifierHotkey(s.hotkey)
+        engine.configure(locale: Locale(identifier: s.languageIdentifier), microphoneUID: s.microphoneUID)
+        controller.history.keepOnDisk = s.keepHistoryOnDisk
     }
 
-    /// Creates the folder with commented starter files if they are missing.
-    private func seedDictionaryFiles() {
-        let fm = FileManager.default
-        try? fm.createDirectory(at: Self.dictionaryFolder, withIntermediateDirectories: true,
-                                attributes: [.posixPermissions: 0o700])
-        let starters: [(String, String)] = [
-            ("vocabulary.txt", "# Words and names Myna should recognize, one per line.\n# Lines starting with # are ignored.\n# Kubernetes\n"),
-            ("replacements.txt", "# Fix words after transcription: heard => written. Whole words, any capitalization.\n# type script => TypeScript\n"),
-        ]
-        for (name, text) in starters {
-            let url = Self.dictionaryFolder.appendingPathComponent(name)
-            if !fm.fileExists(atPath: url.path) {
-                try? text.write(to: url, atomically: true, encoding: .utf8)
-                try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
-            }
-        }
-    }
+    var hotkeyName: String { settings.value.hotkey.displayName }
 
-    func openDictionaryFolder() {
-        seedDictionaryFiles()
-        NSWorkspace.shared.open(Self.dictionaryFolder)
-    }
+    func openSettings() { settingsWindow.show(model: self) }
 
     func start() {
-        if pill == nil { pill = PillWindow(presenter: presenter, controller: controller) }
-        seedDictionaryFiles()
-        reloadDictionary()
+        if pill == nil {
+            pill = PillWindow(presenter: presenter, controller: controller) { [weak self] in self?.hotkeyName ?? "" }
+        }
         refreshPermissions()
         if !accessibilityGranted, !promptedForAccessibility {
             promptedForAccessibility = true
@@ -108,7 +96,7 @@ final class AppModel {
     var statusLine: String {
         if !accessibilityGranted { return "Needs Accessibility permission" }
         switch controller.state {
-        case .idle: return message ?? "Hold Right Option to dictate"
+        case .idle: return message ?? "Hold \(hotkeyName) to dictate"
         case .preparing:
             if let p = controller.downloadProgress { return "Downloading speech model \(Int(p * 100))%" }
             return "Getting ready"

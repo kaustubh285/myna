@@ -11,13 +11,15 @@ scripts/run.sh                     # debug build from build/, for quick iteratio
 scripts/test.sh                    # unit tests
 ```
 
+Settings (menu bar, Settings…, or ⌘,): dictation key, language, microphone, launch at login, vocabulary, replacements and history on disk. They are saved in `~/Library/Application Support/Myna/settings.json` (owner-only).
+
 Grant permissions once, to the installed copy: Accessibility (hotkey, focus checks, paste) and Microphone (asked on first dictation).
 
 ## Layout
 
 | Module | Role |
 |---|---|
-| `DictationCore` | State machine, engine protocol, replacements, history. No AppKit. Unit tested |
+| `DictationCore` | State machine, engine protocol, pill logic, settings, replacements, history. No AppKit. Unit tested |
 | `AudioCapture` | Microphone tap, format conversion, level, survives route changes |
 | `AppleSpeechEngine` | `SpeechAnalyzer` with `DictationTranscriber` (custom vocabulary) |
 | `MacIntegration` | Right Option event tap, focus inspection, paste with clipboard restore, permissions |

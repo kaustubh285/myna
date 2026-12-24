@@ -13,15 +13,32 @@ public final class AppleSpeechEngine: TranscriptionEngine {
         case speech
     }
 
-    private let locale: Locale
+    private struct Config {
+        var locale: Locale
+        var microphoneUID: String?
+    }
+
+    private let config: Box<Config>
     private let transcriber: Transcriber
 
     public init(locale: Locale = Locale(identifier: "en-US"), transcriber: Transcriber = .dictation) {
-        self.locale = locale
+        config = Box(Config(locale: locale, microphoneUID: nil))
         self.transcriber = transcriber
     }
 
+    /// Changes take effect from the next dictation. A new language may need a model download,
+    /// which happens through the normal first-run flow.
+    public func configure(locale: Locale, microphoneUID: String?) {
+        config.value = Config(locale: locale, microphoneUID: microphoneUID)
+    }
+
+    /// Languages the dictation transcriber supports on this Mac.
+    public static func supportedLocales() async -> [Locale] {
+        await DictationTranscriber.supportedLocales
+    }
+
     private func makeModule() async throws -> any SpeechModule {
+        let locale = config.value.locale
         switch transcriber {
         case .dictation:
             guard let loc = await DictationTranscriber.supportedLocale(equivalentTo: locale) else {
@@ -64,7 +81,8 @@ public final class AppleSpeechEngine: TranscriptionEngine {
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [module]) else {
             throw DictationError.modelUnavailable
         }
-        return try await AppleSpeechSession.start(module: module, format: format, vocabulary: vocabulary)
+        return try await AppleSpeechSession.start(
+            module: module, format: format, vocabulary: vocabulary, microphoneUID: config.value.microphoneUID)
     }
 }
 
@@ -83,13 +101,15 @@ final class AppleSpeechSession: TranscriptionSession, @unchecked Sendable {
         analyzer = SpeechAnalyzer(modules: [module])
     }
 
-    static func start(module: any SpeechModule, format: AVAudioFormat, vocabulary: [String]) async throws -> AppleSpeechSession {
+    static func start(
+        module: any SpeechModule, format: AVAudioFormat, vocabulary: [String], microphoneUID: String?
+    ) async throws -> AppleSpeechSession {
         let session = AppleSpeechSession(module: module)
         do {
             let continuation = session.updatesContinuation
             let audio: AsyncStream<CapturedBuffer>
             do {
-                audio = try session.capture.start(outputFormat: format) { continuation.yield(.level($0)) }
+                audio = try session.capture.start(outputFormat: format, deviceUID: microphoneUID) { continuation.yield(.level($0)) }
             } catch AudioCaptureError.noInputDevice {
                 throw DictationError.engine("No microphone is available.")
             }
@@ -161,5 +181,15 @@ final class AppleSpeechSession: TranscriptionSession, @unchecked Sendable {
         updatesContinuation.finish()
         let analyzer = analyzer
         Task { await analyzer.cancelAndFinishNow() }
+    }
+}
+
+private final class Box<T>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: T
+    init(_ value: T) { stored = value }
+    var value: T {
+        get { lock.lock(); defer { lock.unlock() }; return stored }
+        set { lock.lock(); defer { lock.unlock() }; stored = newValue }
     }
 }

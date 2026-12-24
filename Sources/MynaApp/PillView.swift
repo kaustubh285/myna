@@ -5,6 +5,7 @@ import SwiftUI
 struct PillView: View {
     let presenter: PillPresenter
     let controller: DictationController
+    let hotkeyName: () -> String
 
     var body: some View {
         content
@@ -43,7 +44,7 @@ struct PillView: View {
                     LevelMeter(level: controller.level)
                     if empty { Text("Listening…").foregroundStyle(.secondary) }
                     if handsFree {
-                        Text("Hands-free. Tap Right Option to finish, Esc to cancel.")
+                        Text("Hands-free. Tap \(hotkeyName()) to finish, Esc to cancel.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }

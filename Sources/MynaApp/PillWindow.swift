@@ -14,9 +14,9 @@ final class PillWindow {
     private let panel: PillPanel
     private let presenter: PillPresenter
 
-    init(presenter: PillPresenter, controller: DictationController) {
+    init(presenter: PillPresenter, controller: DictationController, hotkeyName: @escaping () -> String) {
         self.presenter = presenter
-        let host = NSHostingController(rootView: PillView(presenter: presenter, controller: controller))
+        let host = NSHostingController(rootView: PillView(presenter: presenter, controller: controller, hotkeyName: hotkeyName))
         host.sizingOptions = [.preferredContentSize]
 
         panel = PillPanel(
