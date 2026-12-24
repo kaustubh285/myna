@@ -8,6 +8,8 @@ import Observation
 @MainActor @Observable
 final class AppModel {
     let controller: DictationController
+    let presenter: PillPresenter
+    @ObservationIgnored private var pill: PillWindow?
     @ObservationIgnored private let hotkey = HotkeyMonitor()
     @ObservationIgnored private var pollTimer: Timer?
     @ObservationIgnored private var promptedForAccessibility = false
@@ -21,7 +23,12 @@ final class AppModel {
             engine: AppleSpeechEngine(locale: Locale(identifier: "en-US"), transcriber: .dictation),
             delivery: MacTextDelivery()
         )
-        controller.onOutcome = { [weak self] in self?.handle($0) }
+        presenter = PillPresenter(controller: controller) { Clipboard.copy($0) }
+        controller.onOutcome = { [weak self] outcome in
+            self?.presenter.outcomeArrived(outcome)
+            self?.handle(outcome)
+        }
+        controller.onStateChange = { [weak self] in self?.presenter.stateChanged() }
 
         hotkey.onKeyDown = { [weak self, controller] in
             self?.reloadDictionary()
@@ -72,6 +79,7 @@ final class AppModel {
     }
 
     func start() {
+        if pill == nil { pill = PillWindow(presenter: presenter, controller: controller) }
         seedDictionaryFiles()
         reloadDictionary()
         refreshPermissions()

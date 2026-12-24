@@ -42,6 +42,8 @@ public final class DictationController {
     public var settings = DictationSettings()
     /// Called whenever a run ends with an outcome (not for ignored short presses).
     @ObservationIgnored public var onOutcome: (@MainActor (DictationOutcome) -> Void)?
+    /// Called after every state change and every download progress change. For an ending run, `onOutcome` runs first.
+    @ObservationIgnored public var onStateChange: (@MainActor () -> Void)?
     public let history: TranscriptHistory
 
     @ObservationIgnored private let engine: any TranscriptionEngine
@@ -157,7 +159,7 @@ public final class DictationController {
         level = 0
         lastOutcome = nil
         target = delivery.captureTarget()
-        state = .preparing
+        transition(to: .preparing)
         runTask = Task { await self.start(gen) }
     }
 
@@ -165,14 +167,17 @@ public final class DictationController {
         do {
             if !(await engine.isReady) {
                 downloadProgress = 0
+                onStateChange?()
                 try await engine.prepare { [weak self] p in
                     Task { @MainActor in
                         guard let self, self.generation == gen else { return }
                         self.downloadProgress = p
+                        self.onStateChange?()
                     }
                 }
                 guard gen == generation else { return }
                 downloadProgress = nil
+                onStateChange?()
             }
             let s = try await engine.startSession(vocabulary: settings.vocabulary)
             guard gen == generation else {
@@ -180,7 +185,7 @@ public final class DictationController {
                 return
             }
             session = s
-            state = .recording
+            transition(to: .recording)
             updatesTask = Task { [weak self] in
                 for await update in s.updates {
                     guard let self, self.generation == gen else { return }
@@ -197,7 +202,7 @@ public final class DictationController {
     private func startFinalising() {
         guard state == .recording, let session else { return }
         let gen = generation
-        state = .finalising
+        transition(to: .finalising)
         runTask = Task { await self.finalise(gen, session) }
     }
 
@@ -214,7 +219,7 @@ public final class DictationController {
             }
             confirmedText = text
             unconfirmedText = ""
-            state = .delivering
+            transition(to: .delivering)
             let result = await delivery.deliver(text, target: target)
             history.add(text)
             switch result {
@@ -257,6 +262,12 @@ public final class DictationController {
         stopRequested = false
         lastOutcome = outcome
         if let outcome { onOutcome?(outcome) }
+        onStateChange?()
+    }
+
+    private func transition(to newState: State) {
+        state = newState
+        onStateChange?()
     }
 
     private static func map(_ error: Error) -> DictationError {
