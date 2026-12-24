@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+    <defs>
+      <clipPath id="body"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+      <clipPath id="capsule"><rect x="-140" y="-215" width="280" height="430" rx="140"/></clipPath>
+
+      <radialGradient id="space" cx="50%" cy="46%" r="75%">
+        <stop offset="0" stop-color="#2b1868"/><stop offset="0.5" stop-color="#120a36"/><stop offset="1" stop-color="#030209"/>
+      </radialGradient>
+      <linearGradient id="planet" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffeaa8"/><stop offset="0.30" stop-color="#ffab63"/><stop offset="0.62" stop-color="#f6568a"/><stop offset="1" stop-color="#b43cc4"/>
+      </linearGradient>
+      <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#1a0838" stop-opacity="0"/><stop offset="0.55" stop-color="#1a0838" stop-opacity="0.05"/><stop offset="1" stop-color="#12062c" stop-opacity="0.62"/>
+      </linearGradient>
+      <radialGradient id="shine" cx="32%" cy="22%" r="48%">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#8fe9ff"/><stop offset="0.5" stop-color="#fff3cf"/><stop offset="1" stop-color="#ffb0d8"/>
+      </linearGradient>
+      <radialGradient id="moon" cx="35%" cy="30%" r="75%">
+        <stop offset="0" stop-color="#f2fffb"/><stop offset="0.55" stop-color="#7df0d2"/><stop offset="1" stop-color="#1fa68c"/>
+      </radialGradient>
+      <linearGradient id="stem" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#cdb8ff"/><stop offset="0.5" stop-color="#fff3cf"/><stop offset="1" stop-color="#b89bff"/>
+      </linearGradient>
+      <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.35" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="blurL" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="46"/></filter>
+      <filter id="blurM" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="22"/></filter>
+      <filter id="blurS" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+      <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="16"/></filter>
+    </defs>
+
+    <!-- soft drop shadow under the icon body -->
+    <rect x="100" y="118" width="824" height="824" rx="186" fill="#000" opacity="0.38" filter="url(#shadow)"/>
+
+    <g clip-path="url(#body)">
+      <rect width="1024" height="1024" fill="url(#space)"/>
+      <!-- nebula -->
+      <g style="mix-blend-mode:screen">
+        <circle cx="760" cy="760" r="230" fill="#ff4f9a" opacity="0.17" filter="url(#blurL)"/>
+        <circle cx="260" cy="250" r="220" fill="#38c8d8" opacity="0.18" filter="url(#blurL)"/>
+        <circle cx="820" cy="260" r="150" fill="#7a4dff" opacity="0.28" filter="url(#blurL)"/>
+      </g>
+      <!-- distant orbit lines: the sound waves of the mic, drawn as orbits -->
+      <g transform="translate(512 470) rotate(20)" fill="none" stroke="#fff">
+        <ellipse rx="452" ry="168" stroke-width="3" opacity="0.10"/>
+        <ellipse rx="540" ry="214" stroke-width="3" opacity="0.07"/>
+      </g>
+      <!-- stars -->
+      <circle cx="177" cy="540" r="2" fill="#fff" opacity="0.70"/>
+<circle cx="833" cy="288" r="1.4" fill="#fff" opacity="0.61"/>
+<circle cx="175" cy="191" r="2.4" fill="#fff" opacity="0.39"/>
+<circle cx="563" cy="863" r="3.6" fill="#fff" opacity="0.73"/>
+<circle cx="863" cy="572" r="2.4" fill="#fff" opacity="0.38"/>
+<circle cx="485" cy="844" r="2" fill="#fff" opacity="0.53"/>
+<circle cx="570" cy="532" r="3.6" fill="#fff" opacity="0.62"/>
+<circle cx="597" cy="177" r="3" fill="#fff" opacity="0.60"/>
+<circle cx="714" cy="239" r="2.4" fill="#fff" opacity="0.60"/>
+<circle cx="874" cy="181" r="3" fill="#fff" opacity="0.69"/>
+<circle cx="806" cy="366" r="3.6" fill="#fff" opacity="0.56"/>
+<circle cx="193" cy="332" r="3.6" fill="#fff" opacity="0.75"/>
+<circle cx="168" cy="670" r="3.6" fill="#fff" opacity="0.70"/>
+<circle cx="815" cy="392" r="2.4" fill="#fff" opacity="0.56"/>
+<circle cx="839" cy="509" r="1.6" fill="#fff" opacity="0.62"/>
+<circle cx="551" cy="813" r="2.4" fill="#fff" opacity="0.87"/>
+<circle cx="813" cy="871" r="1.6" fill="#fff" opacity="0.40"/>
+<circle cx="239" cy="636" r="1.4" fill="#fff" opacity="0.64"/>
+<circle cx="867" cy="661" r="3" fill="#fff" opacity="0.92"/>
+<circle cx="803" cy="866" r="3.6" fill="#fff" opacity="0.83"/>
+<circle cx="617" cy="169" r="1.4" fill="#fff" opacity="0.94"/>
+<circle cx="200" cy="564" r="3" fill="#fff" opacity="0.41"/>
+<circle cx="405" cy="140" r="1.6" fill="#fff" opacity="0.72"/>
+<circle cx="236" cy="318" r="2" fill="#fff" opacity="0.71"/>
+<circle cx="887" cy="497" r="2" fill="#fff" opacity="0.40"/>
+<circle cx="200" cy="389" r="2" fill="#fff" opacity="0.64"/>
+<circle cx="866" cy="404" r="3.6" fill="#fff" opacity="0.68"/>
+<circle cx="141" cy="534" r="3.6" fill="#fff" opacity="0.87"/>
+<circle cx="251" cy="725" r="3" fill="#fff" opacity="0.67"/>
+<circle cx="738" cy="715" r="1.6" fill="#fff" opacity="0.83"/>
+<circle cx="762" cy="700" r="1.6" fill="#fff" opacity="0.47"/>
+<circle cx="506" cy="693" r="2" fill="#fff" opacity="0.63"/>
+<circle cx="754" cy="687" r="2" fill="#fff" opacity="0.92"/>
+<circle cx="274" cy="280" r="3" fill="#fff" opacity="0.94"/>
+<circle cx="598" cy="121" r="3.6" fill="#fff" opacity="0.56"/>
+<circle cx="817" cy="460" r="3.6" fill="#fff" opacity="0.55"/>
+<circle cx="748" cy="882" r="2.4" fill="#fff" opacity="0.63"/>
+<circle cx="703" cy="187" r="1.6" fill="#fff" opacity="0.45"/>
+<circle cx="220" cy="239" r="2.4" fill="#fff" opacity="0.83"/>
+<circle cx="235" cy="768" r="2.4" fill="#fff" opacity="0.74"/>
+<circle cx="131" cy="881" r="3.6" fill="#fff" opacity="0.41"/>
+<circle cx="708" cy="229" r="1.6" fill="#fff" opacity="0.85"/>
+      <path transform="translate(206 236) scale(1.0714285714285714)" d="M0,-14 Q1.5,-1.5 14,0 Q1.5,1.5 0,14 Q-1.5,1.5 -14,0 Q-1.5,-1.5 0,-14Z" fill="#fff" opacity="0.92"/>
+<path transform="translate(822 206) scale(1.3571428571428572)" d="M0,-14 Q1.5,-1.5 14,0 Q1.5,1.5 0,14 Q-1.5,1.5 -14,0 Q-1.5,-1.5 0,-14Z" fill="#fff" opacity="0.92"/>
+<path transform="translate(790 804) scale(0.9285714285714286)" d="M0,-14 Q1.5,-1.5 14,0 Q1.5,1.5 0,14 Q-1.5,1.5 -14,0 Q-1.5,-1.5 0,-14Z" fill="#fff" opacity="0.92"/>
+<path transform="translate(236 772) scale(0.7857142857142857)" d="M0,-14 Q1.5,-1.5 14,0 Q1.5,1.5 0,14 Q-1.5,1.5 -14,0 Q-1.5,-1.5 0,-14Z" fill="#fff" opacity="0.92"/>
+
+      <!-- the planet-mic -->
+      <g transform="translate(516 482) rotate(20) scale(1.04)">
+        <!-- warm halo -->
+        <ellipse cx="0" cy="0" rx="260" ry="330" fill="#ff7a59" opacity="0.20" filter="url(#blurL)"/>
+        <!-- ring, far side -->
+        <path d="M -376 0 A 376 106 0 0 1 376 0" fill="none" stroke="url(#ringGrad)" stroke-width="9" stroke-linecap="butt" opacity="0.47"/>
+<path d="M -342 0 A 342 96 0 0 1 342 0" fill="none" stroke="url(#ringGrad)" stroke-width="28" stroke-linecap="butt" opacity="0.55"/>
+<path d="M -306 0 A 306 86 0 0 1 306 0" fill="none" stroke="url(#ringGrad)" stroke-width="7" stroke-linecap="butt" opacity="0.41"/>
+        <!-- stand: a short stem and a flat foot -->
+        <rect x="-9" y="200" width="18" height="92" rx="9" fill="url(#stem)"/>
+        <rect x="-84" y="278" width="168" height="20" rx="10" fill="url(#stem)"/>
+        <!-- atmosphere glow -->
+        <rect x="-150" y="-225" width="300" height="450" rx="150" fill="#ff9d7a" opacity="0.55" filter="url(#blurS)"/>
+        <!-- capsule / planet -->
+        <g>
+          <rect x="-140" y="-215" width="280" height="430" rx="140" fill="url(#planet)"/>
+          <g clip-path="url(#capsule)">
+            <path d="M -150 -160 Q 0 -138 150 -160 L 150 -155 Q 0 -133 -150 -155 Z" fill="#ffffff" opacity="0.2"/>
+<path d="M -150 -112 Q 0 -90 150 -112 L 150 -86 Q 0 -64 -150 -86 Z" fill="#5a1050" opacity="0.3"/>
+<path d="M -150 -58 Q 0 -36 150 -58 L 150 -52 Q 0 -30 -150 -52 Z" fill="#ffffff" opacity="0.22"/>
+<path d="M -150 -4 Q 0 18 150 -4 L 150 30 Q 0 52 -150 30 Z" fill="#5a1050" opacity="0.3"/>
+<path d="M -150 58 Q 0 80 150 58 L 150 64 Q 0 86 -150 64 Z" fill="#ffffff" opacity="0.2"/>
+<path d="M -150 112 Q 0 134 150 112 L 150 136 Q 0 158 -150 136 Z" fill="#5a1050" opacity="0.28"/>
+<path d="M -150 168 Q 0 190 150 168 L 150 173 Q 0 195 -150 173 Z" fill="#ffffff" opacity="0.18"/>
+            <rect x="-140" y="-215" width="280" height="430" fill="url(#shade)"/>
+            <rect x="-140" y="-215" width="280" height="430" fill="url(#shine)"/>
+          </g>
+          <rect x="-139" y="-214" width="278" height="428" rx="139" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="2"/>
+        </g>
+        <!-- ring, near side -->
+        <path d="M 376 0 A 376 106 0 0 1 -376 0" fill="none" stroke="url(#ringGrad)" stroke-width="9" stroke-linecap="butt" opacity="0.85"/>
+<path d="M 342 0 A 342 96 0 0 1 -342 0" fill="none" stroke="url(#ringGrad)" stroke-width="28" stroke-linecap="butt" opacity="1.00"/>
+<path d="M 306 0 A 306 86 0 0 1 -306 0" fill="none" stroke="url(#ringGrad)" stroke-width="7" stroke-linecap="butt" opacity="0.75"/>
+      </g>
+
+      <!-- moon on a faint orbit -->
+      <g transform="translate(516 482) rotate(20) scale(1.04)">
+        <circle cx="282" cy="-128" r="40" fill="#5ff2cf" opacity="0.65" filter="url(#blurM)"/>
+        <circle cx="282" cy="-128" r="29" fill="url(#moon)"/>
+      </g>
+
+      <!-- glass sheen -->
+      <rect x="100" y="100" width="824" height="824" fill="url(#sheen)"/>
+    </g>
+    <rect x="101" y="101" width="822" height="822" rx="185" fill="none" stroke="#fff" stroke-opacity="0.14" stroke-width="2"/>
+    </svg>

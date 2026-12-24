@@ -17,6 +17,10 @@ The default key is fn (Globe). In System Settings, Keyboard, set "Press 🌐 key
 
 Grant permissions once, to the installed copy: Accessibility (hotkey, focus checks, paste) and Microphone (asked on first dictation).
 
+## Logo
+
+"Mic Planet": the microphone capsule is a ringed planet, with a mint moon for the recording light. The artwork is code: edit `scripts/icon/generate-svg.py`, then run `scripts/make-icon.sh` to regenerate `Resources/AppIcon.icns` (a simplified variant is used at 16 and 32 px). The menu bar glyph is drawn in `Sources/MynaApp/MenuBarGlyph.swift` as a template image, in three states: idle (outline), recording (filled), working (banded).
+
 ## Layout
 
 | Module | Role |

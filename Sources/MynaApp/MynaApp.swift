@@ -10,8 +10,13 @@ struct MynaApp: App {
         MenuBarExtra {
             MenuContent(model: model)
         } label: {
-            Image(systemName: model.iconName)
-                .task { model.start() }
+            Group {
+                switch model.menuBarIcon {
+                case .glyph(let style): Image(nsImage: MenuBarGlyph.image(style))
+                case .warning: Image(systemName: "exclamationmark.triangle")
+                }
+            }
+            .task { model.start() }
         }
         .menuBarExtraStyle(.menu)
     }

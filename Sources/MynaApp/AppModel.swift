@@ -165,13 +165,18 @@ final class AppModel {
         }
     }
 
-    var iconName: String {
-        if !accessibilityGranted { return "exclamationmark.triangle" }
+    enum MenuBarIcon {
+        case glyph(MenuBarGlyph.Style)
+        /// Something needs attention (Accessibility is not granted).
+        case warning
+    }
+
+    var menuBarIcon: MenuBarIcon {
+        if !accessibilityGranted { return .warning }
         switch controller.state {
-        case .idle: return "mic"
-        case .preparing: return "mic.badge.ellipsis"
-        case .recording: return "mic.fill"
-        case .finalising, .delivering: return "waveform"
+        case .idle, .preparing: return .glyph(.idle)
+        case .recording: return .glyph(.recording)
+        case .finalising, .delivering: return .glyph(.working)
         }
     }
 

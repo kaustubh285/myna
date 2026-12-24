@@ -33,11 +33,17 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Dictate anywhere on your Mac").font(.title2.bold())
-                Text("Hold \(model.hotkeyName), speak, let go. Your words appear at the cursor. "
-                    + "Everything happens on this Mac: audio and text are never sent anywhere.")
-                    .foregroundStyle(.secondary)
+            HStack(alignment: .top, spacing: 16) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .frame(width: 72, height: 72)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Dictate anywhere on your Mac").font(.title2.bold())
+                    Text("Hold \(model.hotkeyName), speak, let go. Your words appear at the cursor. "
+                        + "Everything happens on this Mac: audio and text are never sent anywhere.")
+                        .foregroundStyle(.secondary)
+                }
             }
 
             VStack(spacing: 0) {

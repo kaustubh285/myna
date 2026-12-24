@@ -4,6 +4,7 @@
 <dict>
     <key>CFBundleExecutable</key><string>Myna</string>
     <key>CFBundleIdentifier</key><string>dev.kd.myna</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundleName</key><string>Myna</string>
     <key>CFBundleDisplayName</key><string>Myna</string>
     <key>CFBundlePackageType</key><string>APPL</string>
