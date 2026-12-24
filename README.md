@@ -1,0 +1,29 @@
+# Myna
+
+Private, on-device dictation for the Mac. Hold Right Option, speak, release, and the text appears at the cursor. Spec: `Myna Mac dictation app spec.md`.
+
+## Build and run (Command Line Tools is enough, no Xcode)
+
+```sh
+scripts/make-signing-identity.sh   # once: local certificate so permission grants survive rebuilds
+scripts/install.sh                 # release build into ~/Applications/Myna.app, then launch it
+scripts/run.sh                     # debug build from build/, for quick iteration
+scripts/test.sh                    # unit tests
+```
+
+Grant permissions once, to the installed copy: Accessibility (hotkey, focus checks, paste) and Microphone (asked on first dictation).
+
+## Layout
+
+| Module | Role |
+|---|---|
+| `DictationCore` | State machine, engine protocol, replacements, history. No AppKit. Unit tested |
+| `AudioCapture` | Microphone tap, format conversion, level, survives route changes |
+| `AppleSpeechEngine` | `SpeechAnalyzer` with `DictationTranscriber` (custom vocabulary) |
+| `MacIntegration` | Right Option event tap, focus inspection, paste with clipboard restore, permissions |
+| `MynaApp` | Menu bar shell |
+| `SpeechSpike` | Milestone 1 comparison tool: `swift run SpeechSpike compare file.m4a --ref Sample/passage.txt --vocab Sample/vocab.txt` |
+
+## Privacy
+
+No networking code and no third-party packages. Audio and transcripts are never logged. The only download is Apple's speech model. Signed with hardened runtime and one entitlement (microphone). Not sandboxed.

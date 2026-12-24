@@ -8,6 +8,26 @@ let package = Package(
     targets: [
         // Milestone 2: all dictation logic. No AppKit, so it also builds for iOS.
         .target(name: "DictationCore", path: "Sources/DictationCore"),
+        // The menu bar app: a thin shell over the modules below.
+        .executableTarget(
+            name: "Myna",
+            dependencies: ["DictationCore", "AppleSpeechEngine", "AudioCapture", "MacIntegration"],
+            path: "Sources/MynaApp"
+        ),
+        // Microphone capture and format conversion. No Speech dependency.
+        .target(name: "AudioCapture", path: "Sources/AudioCapture"),
+        // On-device transcription through SpeechAnalyzer.
+        .target(
+            name: "AppleSpeechEngine",
+            dependencies: ["DictationCore", "AudioCapture"],
+            path: "Sources/AppleSpeechEngine"
+        ),
+        // Global hotkey, focus tracking, paste and permissions. macOS only.
+        .target(
+            name: "MacIntegration",
+            dependencies: ["DictationCore", "AudioCapture"],
+            path: "Sources/MacIntegration"
+        ),
         .testTarget(
             name: "DictationCoreTests",
             dependencies: ["DictationCore"],

@@ -40,6 +40,8 @@ public final class DictationController {
     public private(set) var lastOutcome: DictationOutcome?
 
     public var settings = DictationSettings()
+    /// Called whenever a run ends with an outcome (not for ignored short presses).
+    @ObservationIgnored public var onOutcome: (@MainActor (DictationOutcome) -> Void)?
     public let history: TranscriptHistory
 
     @ObservationIgnored private let engine: any TranscriptionEngine
@@ -98,6 +100,21 @@ public final class DictationController {
             } else {
                 stopRequested = true
             }
+        default:
+            break
+        }
+    }
+
+    /// Menu bar start/stop: starts hands-free dictation, or stops it.
+    public func toggleHandsFree() {
+        switch state {
+        case .idle:
+            lastShortTapAt = nil
+            begin(handsFree: true)
+        case .preparing where isHandsFree:
+            stopRequested = true
+        case .recording where isHandsFree:
+            startFinalising()
         default:
             break
         }
@@ -239,6 +256,7 @@ public final class DictationController {
         downloadProgress = nil
         stopRequested = false
         lastOutcome = outcome
+        if let outcome { onOutcome?(outcome) }
     }
 
     private static func map(_ error: Error) -> DictationError {

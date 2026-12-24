@@ -356,4 +356,38 @@ import Testing
         #expect(seen.contains(.finalising))
         #expect(seen.last == .idle)
     }
+
+    // MARK: Menu bar toggle and outcome callback
+
+    @Test func menuToggleStartsAndStopsHandsFree() async {
+        let h = Harness()
+        h.controller.toggleHandsFree()
+        #expect(h.controller.isHandsFree)
+        await h.waitForRecording()
+        h.clock.advance(3)
+        h.controller.toggleHandsFree()
+        #expect(h.controller.state == .finalising)
+        await h.controller.settled()
+        #expect(h.controller.lastOutcome == .delivered("hello world"))
+    }
+
+    @Test func outcomeCallbackFiresOncePerRun() async {
+        let h = Harness()
+        var outcomes: [DictationOutcome] = []
+        h.controller.onOutcome = { outcomes.append($0) }
+        h.controller.keyDown()
+        await h.waitForRecording()
+        h.clock.advance(1)
+        h.controller.keyUp()
+        await h.controller.settled()
+        #expect(outcomes == [.delivered("hello world")])
+
+        // A short accidental press reports nothing.
+        h.controller.keyDown()
+        await h.waitForRecording()
+        h.clock.advance(0.1)
+        h.controller.keyUp()
+        await h.controller.settled()
+        #expect(outcomes.count == 1)
+    }
 }
