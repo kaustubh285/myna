@@ -23,7 +23,10 @@ final class AppModel {
         )
         controller.onOutcome = { [weak self] in self?.handle($0) }
 
-        hotkey.onKeyDown = { [controller] in controller.keyDown() }
+        hotkey.onKeyDown = { [weak self, controller] in
+            self?.reloadDictionary()
+            controller.keyDown()
+        }
         hotkey.onKeyUp = { [controller] in controller.keyUp() }
         hotkey.onChord = { [controller] in controller.chordDetected() }
         hotkey.onEscape = { [controller] in controller.escapePressed() }
@@ -32,7 +35,45 @@ final class AppModel {
         }
     }
 
+    // MARK: Vocabulary and replacements (plain files until the Settings screen arrives)
+
+    static let dictionaryFolder = FileManager.default
+        .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("Myna", isDirectory: true)
+
+    /// Re-read before each dictation, so edits apply without a restart.
+    func reloadDictionary() {
+        let loaded = UserDictionary.load(from: Self.dictionaryFolder)
+        controller.settings.vocabulary = loaded.vocabulary
+        controller.settings.replacements = loaded.replacements
+    }
+
+    /// Creates the folder with commented starter files if they are missing.
+    private func seedDictionaryFiles() {
+        let fm = FileManager.default
+        try? fm.createDirectory(at: Self.dictionaryFolder, withIntermediateDirectories: true,
+                                attributes: [.posixPermissions: 0o700])
+        let starters: [(String, String)] = [
+            ("vocabulary.txt", "# Words and names Myna should recognize, one per line.\n# Lines starting with # are ignored.\n# Kubernetes\n"),
+            ("replacements.txt", "# Fix words after transcription: heard => written. Whole words, any capitalization.\n# type script => TypeScript\n"),
+        ]
+        for (name, text) in starters {
+            let url = Self.dictionaryFolder.appendingPathComponent(name)
+            if !fm.fileExists(atPath: url.path) {
+                try? text.write(to: url, atomically: true, encoding: .utf8)
+                try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+            }
+        }
+    }
+
+    func openDictionaryFolder() {
+        seedDictionaryFiles()
+        NSWorkspace.shared.open(Self.dictionaryFolder)
+    }
+
     func start() {
+        seedDictionaryFiles()
+        reloadDictionary()
         refreshPermissions()
         if !accessibilityGranted, !promptedForAccessibility {
             promptedForAccessibility = true

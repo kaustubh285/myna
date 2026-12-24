@@ -24,6 +24,7 @@ struct MenuContent: View {
         Text(model.statusLine)
 
         Button(model.controller.state == .idle ? "Start Dictation" : "Stop Dictation") {
+            model.reloadDictionary()
             model.controller.toggleHandsFree()
         }
         .disabled(!model.accessibilityGranted)
@@ -51,6 +52,7 @@ struct MenuContent: View {
         }
 
         Divider()
+        Button("Vocabulary and Replacements…") { model.openDictionaryFolder() }
         Button("Quit Myna") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
