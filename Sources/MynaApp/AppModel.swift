@@ -1,5 +1,6 @@
 import AppKit
 import AppleSpeechEngine
+import AudioCapture
 import DictationCore
 import MacIntegration
 import Observation
@@ -20,6 +21,13 @@ final class AppModel {
     private(set) var accessibilityGranted = Permissions.accessibilityGranted
     private(set) var microphone = Permissions.microphone
     private(set) var message: String?
+
+    enum ModelState: Equatable {
+        case checking, missing, downloading(Double), ready, failed
+    }
+    private(set) var modelState: ModelState = .checking
+    @ObservationIgnored private let onboardingWindow = OnboardingWindowController()
+    @ObservationIgnored private let onboardingKey = "onboardingCompleted"
 
     static let dataFolder = FileManager.default
         .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -65,13 +73,50 @@ final class AppModel {
     var hotkeyName: String { settings.value.hotkey.displayName }
 
     func openSettings() { settingsWindow.show(model: self) }
+    func showWelcome() { onboardingWindow.show(model: self) }
+
+    var onboardingCompleted: Bool { UserDefaults.standard.bool(forKey: onboardingKey) }
+    func finishOnboarding() {
+        UserDefaults.standard.set(true, forKey: onboardingKey)
+        onboardingWindow.close()
+    }
+
+    // MARK: Speech model
+
+    func checkModel() async {
+        if case .downloading = modelState { return }
+        modelState = await engine.isReady ? .ready : .missing
+    }
+
+    func downloadModel() async {
+        if case .downloading = modelState { return }
+        modelState = .downloading(0)
+        do {
+            try await engine.prepare { [weak self] p in
+                Task { @MainActor in
+                    if case .downloading = self?.modelState { self?.modelState = .downloading(p) }
+                }
+            }
+            modelState = .ready
+        } catch {
+            modelState = .failed
+        }
+    }
+
+    func requestMicrophone() async {
+        _ = await MicrophoneAccess.request()
+        refreshPermissions()
+    }
 
     func start() {
         if pill == nil {
             pill = PillWindow(presenter: presenter, controller: controller) { [weak self] in self?.hotkeyName ?? "" }
         }
         refreshPermissions()
-        if !accessibilityGranted, !promptedForAccessibility {
+        Task { await checkModel() }
+        if !onboardingCompleted {
+            showWelcome() // first run: walk through permissions and the speech model
+        } else if !accessibilityGranted, !promptedForAccessibility {
             promptedForAccessibility = true
             Permissions.promptForAccessibility()
         }
@@ -86,6 +131,8 @@ final class AppModel {
         microphone = Permissions.microphone
         if accessibilityGranted, !hotkey.isRunning {
             hotkey.start()
+        } else if accessibilityGranted {
+            hotkey.ensureEnabled()
         } else if !accessibilityGranted, hotkey.isRunning {
             hotkey.stop()
         }

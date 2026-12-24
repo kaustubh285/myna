@@ -53,6 +53,7 @@ struct MenuContent: View {
         Divider()
         Button("Settings…") { model.openSettings() }
             .keyboardShortcut(",")
+        Button("Show Welcome…") { model.showWelcome() }
         Button("Quit Myna") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }

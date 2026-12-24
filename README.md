@@ -29,3 +29,19 @@ Grant permissions once, to the installed copy: Accessibility (hotkey, focus chec
 ## Privacy
 
 No networking code and no third-party packages. Audio and transcripts are never logged. The only download is Apple's speech model. Signed with hardened runtime and one entitlement (microphone). Not sandboxed.
+
+## Release checks
+
+Automated (`scripts/test.sh`, `scripts/audit-privacy.sh`):
+
+- [x] Clipboard is unchanged after a paste, including images and several items (`MacTextDeliveryTests`)
+- [x] Password fields never receive a paste, including when focus moves into one mid-dictation (`MacTextDeliveryTests`)
+- [x] No networking code, logging, third-party packages or extra entitlements (`audit-privacy.sh`)
+- [x] Final text about 0.25 s after the end of speech for a 15-second passage (`SpeechSpike file ... --realtime --max-seconds 15`)
+
+By hand:
+
+- [ ] With Wi-Fi off and the model installed, dictation works
+- [ ] Switching microphone, or connecting AirPods, mid-session does not crash it
+- [ ] Dictation lands in Notes, VS Code, Terminal and a browser field
+- [ ] Every row of the behaviour table (hands-free, Esc, short press, chord, copy fallback, nothing heard, missing permission, first-run download)

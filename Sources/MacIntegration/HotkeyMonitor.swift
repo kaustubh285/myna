@@ -76,6 +76,11 @@ public final class HotkeyMonitor {
         return true
     }
 
+    /// macOS can switch a tap off (sleep and wake, a slow callback). Turns it back on if so.
+    public func ensureEnabled() {
+        if let tap, !CGEvent.tapIsEnabled(tap: tap) { CGEvent.tapEnable(tap: tap, enable: true) }
+    }
+
     public func stop() {
         if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
         if let source { CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes) }

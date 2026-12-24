@@ -16,6 +16,12 @@ public struct FocusSnapshot: @unchecked Sendable {
     public let pid: pid_t
     public let element: AXUIElement?
     public let kind: FocusKind
+
+    public init(pid: pid_t, element: AXUIElement?, kind: FocusKind) {
+        self.pid = pid
+        self.element = element
+        self.kind = kind
+    }
 }
 
 /// Reads the focused element through the Accessibility API. Never reads the text itself.

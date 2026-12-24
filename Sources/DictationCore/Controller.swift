@@ -8,6 +8,8 @@ public struct DictationSettings: Sendable, Equatable {
     public var minimumPress: TimeInterval = 0.3
     /// A second press within this time after a short tap starts hands-free mode.
     public var doubleTapWindow: TimeInterval = 0.4
+    /// If the engine has not produced final text this long after release, give up instead of hanging.
+    public var finaliseTimeout: Duration = .seconds(10)
     public init() {}
 }
 
@@ -208,7 +210,7 @@ public final class DictationController {
 
     private func finalise(_ gen: Int, _ session: any TranscriptionSession) async {
         do {
-            let raw = try await session.finish()
+            let raw = try await Self.finish(session, timeout: settings.finaliseTimeout)
             guard gen == generation else { return }
             updatesTask?.cancel()
             let text = Replacements.apply(settings.replacements, to: raw)
@@ -229,6 +231,21 @@ public final class DictationController {
         } catch {
             guard gen == generation else { return }
             finish(.failed(Self.map(error)))
+        }
+    }
+
+    /// Waits for the final text, but not forever. A hung engine is abandoned and cancelled.
+    private static func finish(_ session: any TranscriptionSession, timeout: Duration) async throws -> String {
+        try await withCheckedThrowingContinuation { continuation in
+            let once = ResumeOnce(continuation)
+            Task {
+                do { once.resume(.success(try await session.finish())) }
+                catch { once.resume(.failure(error)) }
+            }
+            Task {
+                try? await Task.sleep(for: timeout)
+                if once.resume(.failure(DictationError.engine("Transcription timed out"))) { session.cancel() }
+            }
         }
     }
 
@@ -272,5 +289,24 @@ public final class DictationController {
 
     private static func map(_ error: Error) -> DictationError {
         (error as? DictationError) ?? .engine(error.localizedDescription)
+    }
+}
+
+/// Resumes a continuation at most once, whichever caller gets there first.
+private final class ResumeOnce: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<String, Error>?
+    init(_ continuation: CheckedContinuation<String, Error>) { self.continuation = continuation }
+
+    /// Returns true if this call was the one that resumed.
+    @discardableResult
+    func resume(_ result: Result<String, Error>) -> Bool {
+        lock.lock()
+        let c = continuation
+        continuation = nil
+        lock.unlock()
+        guard let c else { return false }
+        c.resume(with: result)
+        return true
     }
 }

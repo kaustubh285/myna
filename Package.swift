@@ -29,6 +29,11 @@ let package = Package(
             path: "Sources/MacIntegration"
         ),
         .testTarget(
+            name: "MacIntegrationTests",
+            dependencies: ["MacIntegration", "DictationCore"],
+            path: "Tests/MacIntegrationTests"
+        ),
+        .testTarget(
             name: "DictationCoreTests",
             dependencies: ["DictationCore"],
             path: "Tests/DictationCoreTests"

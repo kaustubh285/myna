@@ -31,22 +31,32 @@ final class BufferConverter: @unchecked Sendable {
     }
 }
 
-/// Feeds a WAV file to the analyzer as fast as it will take it.
-func fileInput(url: URL, format: AVAudioFormat) throws -> AsyncStream<AnalyzerInput> {
+/// Feeds an audio file to the analyzer. With `realtime` it is paced like a live microphone, and
+/// `onEnd` runs at the moment the last audio has been delivered (the "key release").
+func fileInput(
+    url: URL, format: AVAudioFormat, realtime: Bool = false, maxSeconds: Double? = nil,
+    onEnd: (@Sendable () -> Void)? = nil
+) throws -> AsyncStream<AnalyzerInput> {
     let file = try AVAudioFile(forReading: url)
     guard let converter = BufferConverter(from: file.processingFormat, to: format) else {
         throw SpikeError("Cannot convert \(file.processingFormat) to \(format)")
     }
     let box = Unchecked((file, converter))
+    let chunk: AVAudioFrameCount = 4096
     return AsyncStream { continuation in
         Task.detached {
             let (file, converter) = box.value
-            while file.framePosition < file.length {
-                guard let buf = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 4096) else { break }
-                do { try file.read(into: buf, frameCount: 4096) } catch { break }
+            let rate = file.processingFormat.sampleRate
+            let limit = maxSeconds.map { AVAudioFramePosition($0 * rate) } ?? file.length
+            while file.framePosition < min(file.length, limit) {
+                guard let buf = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: chunk) else { break }
+                let remaining = AVAudioFrameCount(min(AVAudioFramePosition(chunk), limit - file.framePosition))
+                do { try file.read(into: buf, frameCount: remaining) } catch { break }
                 if buf.frameLength == 0 { break }
                 if let out = converter.convert(buf) { continuation.yield(AnalyzerInput(buffer: out)) }
+                if realtime { try? await Task.sleep(for: .seconds(Double(buf.frameLength) / rate)) }
             }
+            onEnd?()
             continuation.finish()
         }
     }

@@ -12,10 +12,26 @@ public final class MacTextDelivery: TextDelivery {
     /// How long to wait before restoring the clipboard, so slow apps can read the paste first.
     public var restoreDelay: Duration = .milliseconds(400)
 
-    public init() {}
+    private let currentFocus: @MainActor () -> FocusSnapshot?
+    private let accessibilityGranted: @MainActor () -> Bool
+    private let pasteboard: NSPasteboard
+    private let sendPaste: @MainActor () -> Void
+
+    /// The defaults use the real system. Tests pass fakes and a private pasteboard.
+    public init(
+        currentFocus: @escaping @MainActor () -> FocusSnapshot? = { FocusInspector.snapshot() },
+        accessibilityGranted: @escaping @MainActor () -> Bool = { Permissions.accessibilityGranted },
+        pasteboard: NSPasteboard = .general,
+        sendPaste: @escaping @MainActor () -> Void = { MacTextDelivery.sendCommandV() }
+    ) {
+        self.currentFocus = currentFocus
+        self.accessibilityGranted = accessibilityGranted
+        self.pasteboard = pasteboard
+        self.sendPaste = sendPaste
+    }
 
     public func captureTarget() -> FocusTarget? {
-        guard let snap = FocusInspector.snapshot() else { return nil }
+        guard let snap = currentFocus() else { return nil }
         counter += 1
         let id = "target-\(counter)"
         snapshots = [id: snap] // keep only the latest
@@ -23,8 +39,8 @@ public final class MacTextDelivery: TextDelivery {
     }
 
     public func deliver(_ text: String, target: FocusTarget?) async -> DeliveryResult {
-        guard Permissions.accessibilityGranted else { return .copyOnly(.noTextField) }
-        guard let target, let original = snapshots[target.id], let now = FocusInspector.snapshot() else {
+        guard accessibilityGranted() else { return .copyOnly(.noTextField) }
+        guard let target, let original = snapshots[target.id], let now = currentFocus() else {
             return .copyOnly(.noTextField)
         }
         defer { snapshots = [:] }
@@ -45,7 +61,7 @@ public final class MacTextDelivery: TextDelivery {
     }
 
     private func paste(_ text: String) async {
-        let pasteboard = NSPasteboard.general
+        let pasteboard = self.pasteboard
         let saved: [SavedItem] = (pasteboard.pasteboardItems ?? []).map { item in
             SavedItem(representations: item.types.compactMap { type in
                 item.data(forType: type).map { (type, $0) }
@@ -61,7 +77,7 @@ public final class MacTextDelivery: TextDelivery {
         pasteboard.writeObjects([item])
         let ourChange = pasteboard.changeCount
 
-        sendCommandV()
+        sendPaste()
         try? await Task.sleep(for: restoreDelay)
 
         // Only restore if nothing else touched the clipboard in the meantime.
@@ -75,7 +91,7 @@ public final class MacTextDelivery: TextDelivery {
         if !restored.isEmpty { pasteboard.writeObjects(restored) }
     }
 
-    private func sendCommandV() {
+    public static func sendCommandV() {
         let source = CGEventSource(stateID: .combinedSessionState)
         let vKey: CGKeyCode = 9
         for keyDown in [true, false] {

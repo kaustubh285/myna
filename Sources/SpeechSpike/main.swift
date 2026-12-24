@@ -6,7 +6,7 @@ let usage = """
 SpeechSpike: Myna milestone 1
 
   record <out.wav> [--seconds N]
-  file <in.wav> --engine dictation|speech [--vocab vocab.txt]
+  file <in.wav> --engine dictation|speech [--vocab vocab.txt] [--realtime] [--max-seconds N]
   live --engine dictation|speech [--vocab vocab.txt] [--save out.wav] [--seconds N]
   compare <in.wav> --ref passage.txt --vocab vocab.txt
 
@@ -51,6 +51,12 @@ func run() async throws {
     let engineName = option("--engine")
     let save = option("--save")
     let refPath = option("--ref")
+    let maxSeconds = option("--max-seconds").flatMap(Double.init)
+    let realtime: Bool = {
+        guard let i = args.firstIndex(of: "--realtime") else { return false }
+        args.remove(at: i)
+        return true
+    }()
 
     func engine() throws -> EngineKind {
         guard let n = engineName, let k = EngineKind(rawValue: n) else { throw SpikeError("--engine dictation|speech required") }
@@ -69,11 +75,17 @@ func run() async throws {
 
     case "file":
         guard let path = args.first else { throw SpikeError(usage) }
-        let o = try await analyze(kind: engine(), locale: locale, vocabulary: vocab) {
-            try fileInput(url: URL(fileURLWithPath: path), format: $0)
+        let marks = Marks()
+        let o = try await analyze(kind: engine(), locale: locale, vocabulary: vocab, marks: marks) {
+            try fileInput(url: URL(fileURLWithPath: path), format: $0, realtime: realtime, maxSeconds: maxSeconds,
+                          onEnd: { marks.stop = Date() })
         }
         print(o.text)
-        print(String(format: "\n[%.1fs to process]", o.total))
+        if realtime {
+            print(String(format: "\n[final text %.2fs after the audio ended; total run %.1fs]", o.stopToFinal ?? -1, o.total))
+        } else {
+            print(String(format: "\n[%.1fs to process]", o.total))
+        }
 
     case "live":
         try await requestMicAccess()

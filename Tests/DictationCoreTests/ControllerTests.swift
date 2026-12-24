@@ -390,4 +390,34 @@ import Testing
         await h.controller.settled()
         #expect(outcomes.count == 1)
     }
+
+    // MARK: Hung engine
+
+    @Test func hungEngineTimesOutInsteadOfStuckForever() async {
+        let h = Harness()
+        h.controller.settings.finaliseTimeout = .milliseconds(50)
+        h.engine.finishDelay = .seconds(30)
+        h.controller.keyDown()
+        await h.waitForRecording()
+        h.clock.advance(1)
+        h.controller.keyUp()
+        await h.controller.settled()
+        #expect(h.controller.state == .idle)
+        #expect(h.controller.lastOutcome == .failed(.engine("Transcription timed out")))
+        #expect(h.engine.sessions.value[0].cancelled.value)
+        #expect(h.delivery.delivered.isEmpty)
+    }
+
+    @Test func normalFinishDoesNotTripTheTimeout() async {
+        let h = Harness()
+        h.controller.settings.finaliseTimeout = .milliseconds(500)
+        h.engine.finishDelay = .milliseconds(20)
+        h.controller.keyDown()
+        await h.waitForRecording()
+        h.clock.advance(1)
+        h.controller.keyUp()
+        await h.controller.settled()
+        #expect(h.controller.lastOutcome == .delivered("hello world"))
+        #expect(!h.engine.sessions.value[0].cancelled.value)
+    }
 }
