@@ -99,13 +99,20 @@ struct PillView: View {
             if full.isEmpty {
                 Text(placeholder).foregroundStyle(.secondary)
             } else {
-                (Text(tail[..<split]) + Text(tail[split...]).foregroundStyle(.secondary))
+                Text(dimmed(String(tail[..<split]), String(tail[split...])))
             }
         }
         .lineLimit(3)
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
+
+/// Confirmed words as they are, still-changing words dimmed.
+private func dimmed(_ confirmed: String, _ unconfirmed: String) -> AttributedString {
+    var tail = AttributedString(unconfirmed)
+    tail.foregroundColor = Color.secondary
+    return AttributedString(confirmed) + tail
 }
 
 struct LevelMeter: View {
