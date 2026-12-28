@@ -36,7 +36,7 @@ The pill shows why, with a Copy button. The text is also in the menu under Recen
 - "Secure field": by design, Myna never pastes into password fields.
 - "You switched away": focus changed while you were speaking, so it did not paste somewhere you were not looking.
 - "No text field": the focused thing does not accept text.
-- If an app that does accept text keeps getting "no text field", it probably hides its accessibility information. Tell me which app.
+- If an app that does accept text keeps getting "no text field", it probably hides its accessibility information. Note which app it is and report it.
 
 ## A word keeps coming out wrong
 
