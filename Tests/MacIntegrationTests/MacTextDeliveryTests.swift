@@ -150,12 +150,11 @@ import Testing
         let r = Rig()
         r.pasteboard.clearContents()
         r.pasteboard.setString("before", forType: .string)
+        // Another app writes to the clipboard after our paste and before the restore.
+        // Done synchronously inside the paste, so the order is fixed and there is no race.
         r.duringPaste = { [pb = r.pasteboard] in
-            Task { @MainActor in // the user copies something during the restore delay
-                try? await Task.sleep(for: .milliseconds(5))
-                pb.clearContents()
-                pb.setString("copied meanwhile", forType: .string)
-            }
+            pb.clearContents()
+            pb.setString("copied meanwhile", forType: .string)
         }
         _ = await r.deliver("dictated")
         #expect(r.pasteboard.string(forType: .string) == "copied meanwhile")
