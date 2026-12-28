@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>family.gaia.myna.speechspike</string>
+    <string>dev.kd.myna.speechspike</string>
     <key>CFBundleName</key>
     <string>SpeechSpike</string>
     <key>CFBundleVersion</key>

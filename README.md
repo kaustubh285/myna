@@ -11,6 +11,10 @@ Docs: [`docs/DESIGN.md`](docs/DESIGN.md) (architecture, decisions and why, statu
 - **Esc** cancels and pastes nothing. A quick tap under 0.3 s is ignored. Using the key with another key (fn plus an arrow) is a normal shortcut.
 - If it cannot paste safely (password field, you switched apps, no text field), the pill says why and offers **Copy**. The menu bar keeps your last 20 transcripts, click one to copy.
 
+## Requirements
+
+macOS 26 or later on Apple silicon, and Xcode's Command Line Tools (Swift 6). Full Xcode is not needed. Intel Macs and the App Store are out of scope.
+
 ## Build and run (Command Line Tools is enough, no Xcode)
 
 ```sh
@@ -54,9 +58,26 @@ Automated (`scripts/test.sh`, `scripts/audit-privacy.sh`):
 - [x] No networking code, logging, third-party packages or extra entitlements (`audit-privacy.sh`)
 - [x] Final text about 0.25 s after the end of speech for a 15-second passage (`SpeechSpike file ... --realtime --max-seconds 15`)
 
-By hand:
+By hand. Verified by the author:
 
-- [ ] With Wi-Fi off and the model installed, dictation works
+- [x] Dictation lands in Notes and Terminal
+- [x] The floating pill appears and looks right
+
+Not yet verified (please run these before relying on them):
+
+- [ ] Every control in the Settings window and the welcome window (they launch without crashing, but have not been clicked through)
+- [ ] Dictation in VS Code and in a browser text field
+- [ ] With Wi-Fi off and the model installed, dictation works (there is no networking code, but it has not been run offline)
 - [ ] Switching microphone, or connecting AirPods, mid-session does not crash it
-- [ ] Dictation lands in Notes, VS Code, Terminal and a browser field
+- [ ] Launch at login: turn it on from `~/Applications/Myna.app`, restart, and see whether Myna comes back
 - [ ] Every row of the behaviour table (hands-free, Esc, short press, chord, copy fallback, nothing heard, missing permission, first-run download)
+
+## Known limits
+
+- Custom vocabulary helps but does not guarantee a word: some stay wrong ("Sentry" can come out as "century"). Use a replacement for those.
+- Apps that hide their accessibility information are pasted into on a best-effort basis (see `docs/DESIGN.md`).
+- The signing certificate is local and self-signed, so a downloaded build would need your own certificate (`scripts/make-signing-identity.sh`). Sharing a ready-made app would need a Developer ID and notarization.
+
+## License
+
+MIT, see `LICENSE`.

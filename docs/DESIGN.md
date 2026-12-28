@@ -91,6 +91,7 @@ Audio is never written anywhere. Transcripts exist in memory (last 20) and in `h
 | 5 Settings and history | `7172a2b` | |
 | 6 Polish | `fcc47ba` | Welcome window, hang timeout, privacy audit |
 | After | `a08ee5f`, `16cd491`, `ace8ae6` | fn key, launch-crash fix, logo |
+| Docs and release | see `git log` | Design notes, troubleshooting, license, public release |
 
 ## Not built (by design, see the spec)
 
