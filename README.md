@@ -2,6 +2,15 @@
 
 Private, on-device dictation for the Mac. Hold fn (or another key, in Settings), speak, release, and the text appears at the cursor. Spec: `Myna Mac dictation app spec.md`.
 
+Docs: [`docs/DESIGN.md`](docs/DESIGN.md) (architecture, decisions and why, status) and [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) (nothing happens, crashes, permissions, reset, uninstall).
+
+## Using it
+
+- **Hold** the key, speak, release: the text is pasted where you were typing. The floating pill shows your words as you speak.
+- **Double-tap** for hands-free. Tap again to finish.
+- **Esc** cancels and pastes nothing. A quick tap under 0.3 s is ignored. Using the key with another key (fn plus an arrow) is a normal shortcut.
+- If it cannot paste safely (password field, you switched apps, no text field), the pill says why and offers **Copy**. The menu bar keeps your last 20 transcripts, click one to copy.
+
 ## Build and run (Command Line Tools is enough, no Xcode)
 
 ```sh
@@ -28,7 +37,7 @@ Grant permissions once, to the installed copy: Accessibility (hotkey, focus chec
 | `DictationCore` | State machine, engine protocol, pill logic, settings, replacements, history. No AppKit. Unit tested |
 | `AudioCapture` | Microphone tap, format conversion, level, survives route changes |
 | `AppleSpeechEngine` | `SpeechAnalyzer` with `DictationTranscriber` (custom vocabulary) |
-| `MacIntegration` | Right Option event tap, focus inspection, paste with clipboard restore, permissions |
+| `MacIntegration` | Hotkey event tap (fn, Right Option, Command or Control), focus inspection, paste with clipboard restore, permissions, launch at login |
 | `MynaApp` | Menu bar shell |
 | `SpeechSpike` | Milestone 1 comparison tool: `swift run SpeechSpike compare file.m4a --ref Sample/passage.txt --vocab Sample/vocab.txt` |
 
